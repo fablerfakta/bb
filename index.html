@@ -492,7 +492,7 @@ function bmCol(v){if(!v)return'#3b4252';const a=[0x4a,0x1e,0x1c],b=[0xff,0x7a,0x
 function renderBodyMap(c,lab){
  bmC=c;const mx=Math.max(1,...Object.values(c));
  $('#bmWk').textContent=lab;
- $('#bmSvg').innerHTML=`<path d="${BODY._}" fill="#14161b"/>`+Object.keys(BODY).filter(k=>k!=='_').map(k=>`<path data-g="${k}" class="${bmSel===k?'sel':''}" d="${BODY[k]}" fill="${bmCol(c[k]?Math.max(.15,c[k]/mx):0)}"/>`).join('');
+ $('#bmSvg').innerHTML=`<path d="${BODY._}" fill="#3b4252"/>`+Object.keys(BODY).filter(k=>k!=='_').map(k=>`<path data-g="${k}" class="${bmSel===k?'sel':''}" d="${BODY[k]}" fill="${bmCol(c[k]?Math.max(.15,c[k]/mx):0)}"/>`).join('');
  $('#bmInfo').textContent=bmSel?bmSel+': '+(c[bmSel]||0)+' set':'Tryck på en muskel';
 }
 $('#bmSvg').addEventListener('click',e=>{const p=e.target.closest('[data-g]');bmSel=p&&bmSel!==p.dataset.g?p.dataset.g:null;

@@ -211,7 +211,7 @@ nav button[aria-current=page]{color:var(--red)}
 </style>
 <main class="wrap" id="v-kost" hidden>
  <section class="sec"><div class="hero" id="kHero"></div><div id="kNote"></div></section>
- <section class="sec"><h2>Månadens kost</h2>
+ <section class="sec"><h2>Månadens mealprep</h2>
   <form class="card" id="kForm"><p class="mut" style="margin-top:0">Fyll i månadens mealprep-plan.</p><div class="grid2">
    <label>Månad<input type="month" name="month" required></label>
    <label>Kcal per dag<input name="kcal" inputmode="numeric"></label>
@@ -219,7 +219,7 @@ nav button[aria-current=page]{color:var(--red)}
    <label>Kolhydrater (g)<input name="kolh" inputmode="decimal"></label>
    <label>Fett (g)<input name="fett" inputmode="decimal"></label>
   </div><p class="mut" id="kCalc"></p><p id="kSaved" style="font-weight:600;font-size:14px"></p><label>Anteckning<input name="note" placeholder="T.ex. bulk, deff, underhåll"></label>
-  <button class="big" style="margin-top:12px">Spara månaden</button></form>
+  <button class="big" style="margin-top:12px">Spara mealprep</button></form>
  </section>
  <section class="sec"><h2>Månad för månad</h2><div class="card"><table id="kTab"></table></div></section>
 </main>
@@ -569,7 +569,7 @@ kf.month.addEventListener('change',()=>{kDirty=false;setTimeout(renderKost);cons
 kf.onsubmit=e=>{e.preventDefault();const m=kf.month.value||thisMonth(),old=S.kost.find(k=>k.month===m);
  const x={id:old?old.id:uid('k'),kind:'kost',month:m,note:kf.note.value.trim()};let any=0;
  for(const[k]of KF){const v=num(kf[k].value);if(v){x[k]=v;any=1}}if(!any){toast('Fyll i minst ett värde');return}
- kDirty=false;put(x);renderKost();toast(old?'Månaden uppdaterad':'Månaden sparad')};
+ kDirty=false;put(x);renderKost();toast(old?'Mealprep uppdaterad':'Mealprep sparad')};
 function renderKost(){
  const k=[...S.kost].sort((a,b)=>b.month.localeCompare(a.month)),a=k[0],p=k[1];
  $('#kHero').innerHTML=`<div><span class="mut">Kcal per dag${a?' · '+fm(a.month):''}</span><b>${a&&a.kcal?fk(a.kcal):'–'}</b>${a&&p&&a.kcal&&p.kcal?delta(a.kcal,p.kcal,' kcal')+' <span class="mut">mot förra</span>':''}</div>

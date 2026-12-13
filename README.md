@@ -1,4 +1,4 @@
-# BB – gymlogg
+# Gymlogg
 
 Gymlogg för bodybuilding: logga pass, set, kilo och reps med superset, välj LULU, PPL eller helkropp och jämför mot tidigare pass. Med set och ton per muskelgrupp och vecka, kroppsmått varje månad samt kcal och makron.
 

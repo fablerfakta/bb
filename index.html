@@ -610,5 +610,6 @@ function renderAll(fromSync){if(loaded)try{migrate()}catch(e){console.error(e)}i
 renderAll();startSync();
 }
 </script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

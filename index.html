@@ -274,10 +274,20 @@ const TPL={
  'Pull|Tung':[['Latsdrag',4,'6–8'],['Rodd',4,'6–8'],['Facepulls',3,'8–10'],['Biceps curl',3,'8–10']],
  'Ben|Volym':[['Benpress',4,'12–15'],['Squats',3,'12–15'],['Utfallsteg',3,'12/ben'],['Benspark',3,'15–20',1],['Lårcurl',3,'15–20'],['Hip thrusts',4,'12–15'],['Hip abduction',3,'15–20',1],['Hip adduction',3,'15–20'],['Cable kickback',3,'15'],['Vadpress',4,'15'],['Hängande situps',3,'12–15']],
  'Ben|Tung':[['Benpress',4,'6–8'],['Squats',4,'6–8'],['Utfallsteg',3,'8–10/ben'],['Hip thrusts',4,'6–8'],['Lårcurl',3,'8–10'],['Vadpress',3,'8–10'],['Hängande situps',3,'8–12']],
+ 'BRO:Bröst|Volym':[['Bröstpress',4,'10–12'],['Bänkpress',3,'10–12'],['Lutande hantelpress',3,'10–12'],['Fly',3,'12–15',1],['Armhävningar',3,'max'],['Dips',3,'10–12']],
+ 'BRO:Bröst|Tung':[['Bänkpress',4,'6–8'],['Bröstpress',4,'6–8'],['Lutande hantelpress',3,'6–8'],['Dips',3,'6–8']],
+ 'BRO:Rygg|Volym':[['Latsdrag',4,'10–12'],['Rodd',4,'10–12'],['Chins',3,'max'],['Rygglyft',3,'12–15'],['Hängande situps',3,'12–15']],
+ 'BRO:Rygg|Tung':[['Chins',4,'6–8'],['Latsdrag',4,'6–8'],['Rodd',4,'6–8'],['Rygglyft',3,'8–10']],
+ 'BRO:Axlar|Volym':[['Axelpress',4,'10–12'],['Sidolyft',4,'12–20',1],['Reverse fly',3,'12–15'],['Facepulls',4,'12–15'],['Decline situps',3,'10–15']],
+ 'BRO:Axlar|Tung':[['Axelpress',4,'6–8'],['Sidolyft',3,'8–10'],['Facepulls',3,'8–10']],
+ 'BRO:Armar|Volym':[['Biceps curl',4,'10–12',1],['Triceps pushdown',4,'10–15'],['Hammer curl',3,'10–12',1],['Triceps overhead',3,'10–12'],['Preacher curl',3,'10–12'],['Hängande situps',3,'12–15']],
+ 'BRO:Armar|Tung':[['Biceps curl',4,'6–8',1],['Triceps pushdown',4,'6–8'],['Hammer curl',3,'8–10'],['Dips',3,'6–8']],
+ 'BRO:Ben|Volym':[['Squats',4,'10–12'],['Benpress',4,'12–15'],['Utfallsteg',3,'12/ben'],['Benspark',3,'15–20',1],['Lårcurl',3,'15–20'],['Hip thrusts',4,'12–15'],['Hip abduction',3,'15–20',1],['Hip adduction',3,'15–20'],['Cable kickback',3,'15'],['Vadpress',4,'15']],
+ 'BRO:Ben|Tung':[['Squats',4,'6–8'],['Benpress',4,'6–8'],['Hip thrusts',4,'6–8'],['Lårcurl',3,'8–10'],['Vadpress',3,'8–10']],
  'Helkropp|Komprimerat':[['Benpress',3,'8–12'],['Hip thrusts',3,'8–12'],['Bröstpress',3,'8–12'],['Lutande hantelpress',3,'8–12'],['Latsdrag',3,'8–12'],['Rodd',3,'8–12'],['Sidolyft',3,'12–15']],
  'Helkropp|Utvidgat':[['Benpress',3,'8–12'],['Benspark',3,'12–15',1],['Lårcurl',3,'10–12'],['Hip thrusts',3,'8–12'],['Hip abduction',3,'15–20',1],['Hip adduction',3,'15–20'],['Bröstpress',3,'8–12'],['Lutande hantelpress',3,'8–12'],['Fly',3,'12–15'],['Latsdrag',3,'8–12'],['Rodd',3,'8–12'],['Sidolyft',3,'12–15',1],['Facepulls',3,'12–15'],['Biceps curl',3,'10–12',1],['Triceps pushdown',3,'10–12'],['Vadpress',3,'12–15'],['Hängande situps',3,'10–15']]
 };
-const PROG={LULU:{name:'LU split',days:['Upper','Lower'],v:['Volym','Tung']},PPL:{name:'PPL split',days:['Push','Pull','Ben'],v:['Volym','Tung']},HK:{name:'Helkropp',days:['Helkropp'],v:['Komprimerat','Utvidgat']}};
+const PROG={LULU:{name:'LU split',days:['Upper','Lower'],v:['Volym','Tung']},PPL:{name:'PPL split',days:['Push','Pull','Ben'],v:['Volym','Tung']},BRO:{name:'Bro split',days:['Bröst','Rygg','Axlar','Armar','Ben'],v:['Volym','Tung']},HK:{name:'Helkropp',days:['Helkropp'],v:['Komprimerat','Utvidgat']}};
 const curVar=()=>{const p=PROG[S.set.prog],v=(S.set.vars||{})[S.set.prog]||S.set.variant;return p.v.includes(v)?v:p.v[0]};
 const MG={'Bröstpress':'Bröst','Fly':'Bröst','Lutande hantelpress':'Bröst','Dips':'Bröst','Armhävningar':'Bröst','Latsdrag':'Rygg','Rodd':'Rygg','Chins':'Rygg','Rygglyft':'Ländrygg','Sidolyft':'Axlar','Reverse fly':'Axlar','Facepulls':'Axlar','Biceps curl':'Biceps','Triceps pushdown':'Triceps','Hängande situps':'Mage','Decline situps':'Mage','Benspark':'Framsida lår','Benpress':'Framsida lår','Lårcurl':'Baksida lår','Hip adduction':'Insida lår','Hip abduction':'Rumpa','Cable kickback':'Rumpa','Hip thrusts':'Rumpa','Vadpress':'Vader','Bänkpress':'Bröst','Lutande bänkpress maskin':'Bröst','Dips assist':'Bröst','Axelpress':'Axlar','Arnold press':'Axlar','Preacher curl':'Biceps','Hammer curl':'Biceps','Triceps overhead':'Triceps','Chins assist':'Rygg','Squats':'Framsida lår','Utfallsteg':'Framsida lår','Marklyft':'Baksida lår'};
 const MGO=['Bröst','Rygg','Axlar','Biceps','Triceps','Mage','Ländrygg','Framsida lår','Baksida lår','Insida lår','Rumpa','Vader','Övrigt'];
@@ -375,7 +385,7 @@ function renderStart(){
   return MGO.filter(g=>c[g]).map(g=>`<div class="mrow"><span>${g}</span><i style="width:${c[g]/mx*100}%"></i><b>${c[g]}</b></div>`).join('')||'<p class="mut" style="margin:0">Inga pass loggade den här veckan än.</p>'})()}</div></section>
 `;
 }
-const tk=d=>d+'|'+curVar();
+const tk=d=>(S.set.prog==='BRO'?'BRO:':'')+d+'|'+curVar();
 function startDraft(day,empty){
  const v=curVar();
  D={date:today(),prog:S.set.prog,day:empty?'Eget pass':day,variant:empty?'':v,note:'',

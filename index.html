@@ -76,7 +76,7 @@ label input,label select{margin-top:4px;color:var(--ink);font-weight:400}
 </div></header>
 
 <style>
-#wBar{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--red);color:#fff;padding:6px 12px;margin:0 -16px;font-weight:600}#wBar b{font:28px/1.1 Anton,Impact,sans-serif;letter-spacing:.03em;min-width:90px;text-align:center}#wBar input{width:70px;padding:4px 8px;color:var(--ink)}
+#wBar{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--red);color:#fff;padding:6px 12px;margin:0 -16px;font-weight:600}#wBar b{font:28px/1.1 Anton,Impact,sans-serif;letter-spacing:.03em;min-width:90px;text-align:center}#wBar button{background:#fff;color:var(--red);border-radius:999px;padding:4px 14px;font-weight:700;min-height:36px}#wBar.paused{background:#5b5f6b}#wBar.paused button{color:#5b5f6b}#wBar input{width:70px;padding:4px 8px;color:var(--ink)}
 #timer{position:sticky;top:46px;z-index:5;background:var(--ink);color:var(--bg);text-align:center;font-weight:700;padding:8px;font-size:18px}
 .start .days{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:12px 0}
 .days button{border:2px solid var(--line);border-radius:14px;padding:14px 8px;background:var(--card);font-family:Anton,Impact,sans-serif;font-size:22px;position:relative}
@@ -117,7 +117,7 @@ label input,label select{margin-top:4px;color:var(--ink);font-weight:400}
 <div id="timer" hidden></div>
 <div id="passStart"></div>
 <div id="passDraft" hidden>
- <div id="wBar"><span>Passtid</span><b id="wClock">0:00</b><span id="wDurBox" hidden><input id="wDur" inputmode="numeric" aria-label="Passtid i minuter"> min</span></div>
+ <div id="wBar"><span>Passtid</span><b id="wClock">0:00</b><button id="wPause" type="button">Paus</button><span id="wDurBox" hidden><input id="wDur" inputmode="numeric" aria-label="Passtid i minuter"> min</span></div>
  <div class="dhead"><h2 id="dTitle"></h2><div class="ton" id="dTon">0 kg</div></div>
  <div class="grid2"><label>Datum<input type="date" id="dDate"></label></div>
  <div class="rest" style="margin-top:10px"><span class="mut" style="align-self:center">Vila:</span><button data-t="60">60 s</button><button data-t="90">90 s</button><button data-t="120">2 min</button><button data-t="180">3 min</button><button data-t="0">Stopp</button></div>
@@ -302,7 +302,9 @@ try{const j=JSON.parse(localStorage.getItem(LS));if(j)S={...S,...j}}catch(e){}
 if(!S.kost)S.kost=[];
 let D=null;try{D=JSON.parse(localStorage.getItem(LD))}catch(e){}
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
-const saveDraft=()=>{try{D?localStorage.setItem(LD,JSON.stringify(D)):localStorage.removeItem(LD)}catch(e){}};
+let dT=0,dClr=0;
+const saveDraft=()=>{try{D?localStorage.setItem(LD,JSON.stringify(D)):localStorage.removeItem(LD)}catch(e){}
+ clearTimeout(dT);const w=()=>{if(DB)DB.doc(COL+'/draft').set({id:'draft',kind:'draft',d:D?JSON.parse(JSON.stringify(D)):null,t:Date.now()}).catch(()=>{})};if(D)dT=setTimeout(w,800);else{dClr=Date.now();w()}};
 const KEY={session:'sessions',body:'body',cardio:'cardio',kost:'kost'};
 let DB=null,COL=null,loaded=false;
 
@@ -324,15 +326,17 @@ function del(kind,id){
 }
 function putSet(){saveLocal();if(DB)DB.doc(COL+'/settings').set({id:'settings',kind:'settings',...S.set}).catch(()=>{})}
 function merge(docs){
- const ids=new Set(),dels=new Set(S.dels),srv={sessions:[],body:[],cardio:[],kost:[]};
+ let srvD=null;const ids=new Set(),dels=new Set(S.dels),srv={sessions:[],body:[],cardio:[],kost:[]};
  for(const d of docs){let x;try{x=JSON.parse(JSON.stringify(d.data()))}catch(e){continue}ids.add(d.id);if(dels.has(d.id))continue;
+  if(x.kind==='draft'){srvD=x;continue}
   if(x.kind==='settings'){S.set={prog:x.prog||'PPL',variant:x.variant||'Volym',vars:x.vars||{},langd:x.langd||S.set.langd||0};continue}
   if(KEY[x.kind])srv[KEY[x.kind]].push(x)}
  const pend=[];
  for(const k of ['sessions','body','cardio','kost']){const lp=S[k].filter(x=>x.p&&!ids.has(x.id));pend.push(...lp);S[k]=[...srv[k],...lp]}
  for(const id of S.dels)DB.doc(COL+'/'+id).delete().catch(()=>{});
  S.dels=[];saveLocal();pend.forEach(put);
- loaded=true;renderAll(true);
+ const adopt=!D&&srvD&&srvD.d&&(srvD.t||0)>dClr;if(adopt){D=srvD.d;try{localStorage.setItem(LD,JSON.stringify(D))}catch(e){}}
+ loaded=true;renderAll(true);if(adopt)renderPass();
 }
 const startSync=async()=>{
  const st=$('#sync');
@@ -395,7 +399,8 @@ function startDraft(day,empty){
  saveDraft();renderPass();scrollTo(0,0);
 }
 const fdur=m=>m>=60?Math.floor(m/60)+' h '+(m%60)+' min':m+' min';
-function tickClock(){if(!D||D.editId)return;if(!D.start){D.start=Date.now();saveDraft()}const s=Math.floor((Date.now()-D.start)/1000),hh=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;$('#wClock').textContent=(hh?hh+':'+String(mm).padStart(2,'0'):mm)+':'+String(ss).padStart(2,'0')}
+const elapsed=()=>(D.pausedAt||Date.now())-D.start-(D.pausedTotal||0);
+function tickClock(){if(!D||D.editId)return;if(!D.start){D.start=Date.now();saveDraft()}const s=Math.max(0,Math.floor(elapsed()/1000)),hh=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;$('#wClock').textContent=(hh?hh+':'+String(mm).padStart(2,'0'):mm)+':'+String(ss).padStart(2,'0');$('#wBar').classList.toggle('paused',!!D.pausedAt);$('#wPause').textContent=D.pausedAt?'Fortsätt':'Paus';$('#wBar span').textContent=D.pausedAt?'Pausad':'Passtid'}
 setInterval(tickClock,1000);
 function labels(ex){const L=[];let g=0,k=0;for(let i=0;i<ex.length;i++){const a=ex[i].sn&&i<ex.length-1,b=i>0&&ex[i-1].sn;if(!a&&!b){L.push('');continue}if(!b){g++;k=0}k++;L.push(String.fromCharCode(64+g)+k)}return L}
 function renderPass(){
@@ -403,7 +408,7 @@ function renderPass(){
  $('#passDraft').hidden=!D;if(!D)return;
  $('#dTitle').textContent=sessTitle(D.day,D.variant)+(D.editId?' (redigerar)':'');
  $('#dDate').value=D.date;
- $('#wClock').hidden=!!D.editId;$('#wDurBox').hidden=!D.editId;if(D.editId)$('#wDur').value=D.dur||'';else tickClock();$('#dNote').value=D.note||'';
+ $('#wClock').hidden=!!D.editId;$('#wPause').hidden=!!D.editId;$('#wDurBox').hidden=!D.editId;if(D.editId)$('#wDur').value=D.dur||'';else tickClock();$('#dNote').value=D.note||'';
  renderEx();
  $('#addSel').innerHTML='<option value="">Lägg till övning…</option>'+LIB.map(n=>`<option>${esc(n)}</option>`).join('');
 }
@@ -468,6 +473,7 @@ function addEx(n){n=n.trim();if(!n)return;const pv=findPrev(n,D.editId,D.date);D
 $('#addBtn').onclick=()=>{addEx($('#addSel').value);$('#addSel').value=''};
 $('#addTxtBtn').onclick=()=>{addEx($('#addTxt').value);$('#addTxt').value=''};
 $('#dDate').onchange=e=>{D.date=e.target.value||today();saveDraft();renderEx()};
+$('#wPause').onclick=()=>{if(!D||D.editId)return;if(D.pausedAt){D.pausedTotal=(D.pausedTotal||0)+(Date.now()-D.pausedAt);D.pausedAt=0}else D.pausedAt=Date.now();saveDraft();tickClock()};
 $('#wDur').oninput=e=>{D.dur=num(e.target.value);saveDraft()};
 $('#dNote').oninput=e=>{D.note=e.target.value;saveDraft()};
 let cArm=0;
@@ -476,7 +482,7 @@ $('#saveBtn').onclick=()=>{
  const ex=D.ex.map(e=>({n:e.n,tgt:e.tgt||'',sn:!!e.sn,sets:rowsToSets(e.rows)})).filter(e=>e.sets.length);
  if(!ex.length){toast('Fyll i reps i minst ett set');return}
  const old=D.editId&&S.sessions.find(s=>s.id===D.editId);
- const s={id:D.editId||uid('s'),kind:'session',ts:old?old.ts:Date.now(),date:D.date,prog:D.prog,day:D.day,variant:D.variant||'',title:sessTitle(D.day,D.variant),note:D.note||'',dur:D.editId?(D.dur||(old&&old.dur)||0):Math.max(1,Math.round((Date.now()-(D.start||Date.now()))/60000)),ex,ton:ex.reduce((a,e)=>a+volN(e),0)};
+ const s={id:D.editId||uid('s'),kind:'session',ts:old?old.ts:Date.now(),date:D.date,prog:D.prog,day:D.day,variant:D.variant||'',title:sessTitle(D.day,D.variant),note:D.note||'',dur:D.editId?(D.dur||(old&&old.dur)||0):Math.max(1,Math.round((D.start?elapsed():0)/60000)),ex,ton:ex.reduce((a,e)=>a+volN(e),0)};
  put(s);D=null;saveDraft();openId=s.id;renderAll();go('hist');toast('Passet sparat: '+fton(s.ton));
 };
 

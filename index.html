@@ -185,11 +185,13 @@ label input,label select{margin-top:4px;color:var(--ink);font-weight:400}
   <details class="ovb"><summary>Utveckling per övning</summary><select id="progSel" aria-label="Välj övning" style="margin:8px 0;padding:8px"></select><div class="sm" id="progHead"></div><div id="progBars" class="pb"></div></details>
  </section>
 <section class="sec"><h2>Alla pass <span id="histRange" style="font:500 15px Inter,sans-serif;color:var(--mut);white-space:nowrap"></span></h2><div id="histList"></div></section>
+ <section class="sec card" id="moveBox" hidden><h2 style="font-size:22px">Flytta till appen på telefonen</h2><p class="mut">Tryck här på telefonen där Gymlogg är installerad. Appen öppnas och alla dina pass, mått och mealprep läggs in där. Inget skickas till någon server.</p><a class="big" id="moveLink" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Förbereder…</a></section>
  <details class="sec card"><summary style="font-weight:700;cursor:pointer;min-height:32px">Säkerhetskopia</summary>
   <p class="mut">Kopiera all data som text och spara den någonstans. Klistra in en kopia nedan för att lägga tillbaka den.</p>
   <button class="ghost" id="bkCopy">Kopiera all data</button>
   <textarea id="bkTxt" rows="3" style="margin-top:8px" placeholder="Klistra in kopia här"></textarea>
   <button class="ghost" id="bkLoad" style="margin-top:8px">Återställ från kopia</button>
+  <div class="btns"><button class="ghost" id="bkFile">Spara som fil</button><label class="ghost" style="display:inline-flex;align-items:center;cursor:pointer;color:var(--ink);font-size:16px">Läs in fil<input type="file" id="bkIn" accept=".json,application/json" hidden></label></div>
  </details>
 </main>
 
@@ -505,7 +507,7 @@ function renderHist(){
  const ss=sorted(),names=[...new Set(ss.flatMap(s=>s.ex.map(e=>e.n)))].sort((a,b)=>a.localeCompare(b,'sv'));
  const ps=$('#progSel'),cur=ps.value;
  ps.innerHTML=names.length?names.map(n=>`<option>${esc(n)}</option>`).join(''):'<option value="">Inga pass än</option>';
- renderStats();
+ renderStats();prepMove();
  if(names.includes(cur))ps.value=cur;else if(ss[0])ps.value=ss[0].ex[0].n;renderProg();
  $('#histRange').textContent=ss.length?fdy(ss[ss.length-1].date)+' – '+fdy(ss[0].date)+' · '+ss.length+' pass':'';
  $('#histList').innerHTML=ss.map((s,k)=>{
@@ -570,6 +572,17 @@ $('#histList').addEventListener('click',e=>{
   saveDraft();renderPass();go('pass')}
 });
 $('#bkCopy').onclick=async()=>{const t=JSON.stringify({sessions:S.sessions,body:S.body,cardio:S.cardio,kost:S.kost});try{await navigator.clipboard.writeText(t);toast('Kopierat')}catch(x){$('#bkTxt').value=t;$('#bkTxt').select();toast('Markerat – kopiera texten')}};
+const allData=()=>({sessions:S.sessions,body:S.body,cardio:S.cardio,kost:S.kost,langd:S.set.langd||0});
+function importData(j){let n=0;for(const k of ['sessions','body','cardio','kost'])for(const x of (j[k]||[]))if(x&&x.id&&KEY[x.kind]&&!S[k].some(y=>y.id===x.id)){const c=JSON.parse(JSON.stringify(x));delete c.p;put(c);n++}
+ if(j.langd&&!S.set.langd){S.set.langd=j.langd;putSet()}renderAll();return n}
+const b64u=buf=>{let s='';const a=new Uint8Array(buf);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const ub64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
+async function packData(){const st=new Blob([JSON.stringify(allData())]).stream().pipeThrough(new CompressionStream('gzip'));return b64u(await new Response(st).arrayBuffer())}
+async function unpackData(s){const st=new Blob([ub64u(s)]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(st).text())}
+let mvT=0;function prepMove(){if(DB)$('#bkFile').hidden=true;if(!DB||typeof CompressionStream==='undefined')return;$('#moveBox').hidden=false;clearTimeout(mvT);mvT=setTimeout(async()=>{try{$('#moveLink').href='https://fablerfakta.github.io/bb/#import='+await packData();$('#moveLink').textContent='Öppna och flytta '+S.sessions.length+' pass'}catch(e){$('#moveBox').hidden=true}},300)}
+(async()=>{if(!location.hash.startsWith('#import='))return;try{const j=await unpackData(location.hash.slice(8));history.replaceState(null,'',location.pathname+location.search);const go=()=>{const n=importData(j);toast(n+' poster inlagda');go2()};const go2=()=>{};if(loaded)go();else{const w=setInterval(()=>{if(loaded){clearInterval(w);go()}},200)}}catch(e){toast('Kunde inte läsa in datan')}})();
+$('#bkFile').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(allData())],{type:'application/json'}));a.download='gymlogg-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();toast('Filen sparas')}catch(e){toast('Kunde inte spara fil här – använd Kopiera')}};
+$('#bkIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const n=importData(JSON.parse(await f.text()));toast(n+' poster inlagda')}catch(x){toast('Kunde inte läsa filen')}e.target.value=''};
 $('#bkLoad').onclick=()=>{try{const j=JSON.parse($('#bkTxt').value);let n=0;for(const k of ['sessions','body','cardio','kost'])for(const x of (j[k]||[]))if(x&&x.id&&KEY[x.kind]&&!S[k].some(y=>y.id===x.id)){put(x);n++}renderAll();toast(n+' poster återställda')}catch(x){toast('Kunde inte läsa kopian')}};
 
 /* ---------- Kropp ---------- */
